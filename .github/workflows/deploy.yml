@@ -22,7 +22,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20.19.0
 
       - name: Use stable npm
         run: npm install -g npm@10.8.2
