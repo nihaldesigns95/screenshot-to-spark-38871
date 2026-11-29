@@ -3,7 +3,8 @@ name: Deploy Roamly to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -11,22 +12,15 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-     - name: Setup Node
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -37,16 +31,13 @@ jobs:
       - name: Build website
         run: npm run build
 
-      - name: Prepare static website
-        run: |
-          test -f .output/public/index.html
-          cp .output/public/index.html .output/public/404.html
+      - name: Check build output
+        run: test -f .output/public/index.html
 
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
           path: .output/public
 
-      - name: Publish website
-        id: deployment
+      - name: Deploy website
         uses: actions/deploy-pages@v4
