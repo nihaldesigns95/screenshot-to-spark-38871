@@ -1,0 +1,12 @@
+import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { ArrowLeft, Heart, CalendarDays, Wallet, MapPin, TrendingUp, Globe2 } from 'lucide-react';
+import { destinations } from '@/data/destinations';
+import { SiteHeader } from '@/components/SiteHeader';
+import { Button } from '@/components/ui/button';
+import { useWishlist } from '@/hooks/useWishlist';
+export const Route=createFileRoute('/destinations/$destinationId')({
+ loader:({params})=>{const destination=destinations.find(d=>d.id===params.destinationId);if(!destination)throw notFound();return destination;},
+ head:({loaderData:d})=>({meta:[{title:`${d?.name ?? 'Destination'} — Roamly`},{name:'description',content:d?.description ?? 'Discover your next escape with Roamly.'},{property:'og:title',content:`${d?.name ?? 'Destination'} — Roamly`},{property:'og:description',content:d?.description ?? 'Discover your next escape with Roamly.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),
+ component:DestinationPage,
+});
+function DestinationPage(){const d=Route.useLoaderData();const {saved,toggle}=useWishlist();return <><SiteHeader/><main className="detail-page"><div className="detail-cover"><img src={d.image} alt={`${d.name}, ${d.country}`}/><div className="detail-title"><Button variant="glass" asChild><Link to="/destinations"><ArrowLeft/>All destinations</Link></Button><h1>{d.name}</h1><p><MapPin size={16}/>{d.country}<span className="category-label">{d.category}</span></p></div></div><div className="detail-content"><div><span className="section-label">YOUR NEXT CHAPTER</span><h2>A different place.<br/>A different perspective.</h2><p>{d.description}</p><div className="mt-8 flex flex-wrap gap-3"><Button onClick={()=>toggle(d.id)} aria-pressed={saved.includes(d.id)}><Heart className={saved.includes(d.id)?'saved-heart':''}/>{saved.includes(d.id)?'Saved to wishlist':'Save to wishlist'}</Button><Button variant="outline" asChild><Link to="/"><Globe2/>Back to the world</Link></Button></div></div><div className="destination-facts"><div><Wallet/><span>Estimated daily budget<strong>${d.budget} <small>/ person</small></strong></span></div><div><CalendarDays/><span>Best time to visit<strong>{d.season}</strong></span></div><div><TrendingUp/><span>Traveller popularity<strong>{d.popularity} / 100</strong></span></div><p className="text-xs">Indicative daily costs in USD, excluding flights. Seasons are general travel guidance.</p></div></div></main></>;}

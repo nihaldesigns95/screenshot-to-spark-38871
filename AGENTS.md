@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Roamly architecture
+- Keep geographic conversion and destination records in browser-safe shared modules; globe rendering, previews, search, and detail pages use the same data to prevent divergent records.
+- Lazy-load the R3F scene behind ClientOnly and use OrbitControls for mouse/touch camera motion; this isolates WebGL from SSR and preserves supported input behavior.
+- Keep the isolated wishlist in the shared useWishlist hook with device-local storage and storage-event synchronization; no account or cross-device saving is implied.
+- Host Earth and destination media with committed asset pointers; Earth imagery comes from NASA Blue Marble via turban/webgl-earth, destination photography from Unsplash.
